@@ -1,5 +1,9 @@
 # Evaluation record
 
+## Current state (December 18, 2026)
+
+Latest main: 14 unit tests, 6 local replay checks, and the frontend build pass (read-only audit). Entries below record counts at the time they were written, so older entries show 10 or 13 tests.
+
 ## Clarification button parity · December 18, 2026
 
 In the Codex in-app browser at 390 × 844 CSS pixels against the running Claude-mode backend, “Saturday afternoons only. Spanish.” opened the language clarification. Both buttons measured about 150 × 48 CSS pixels and had the same text and background colors. Neither was selected on entry. Tabbing through the two choices showed the same 3 px focus outline and offset.

@@ -51,7 +51,7 @@ python -m evals.replay
 npm --prefix frontend run build
 ```
 
-See [observed evaluations](docs/EVALUATIONS.md) and the [one-page assessment write-up](docs/WRITEUP.md).
+See [observed evaluations](docs/EVALUATIONS.md), the [one-page assessment write-up](docs/WRITEUP.md), and [considerations and future work](docs/CONSIDERATIONS.md).
 
 ## Optional Claude mode
 

@@ -1,6 +1,6 @@
 # Florence Care Match
 
-**Problem.** Dana's family has been approved for in-home respite through the Regional Center of the East Bay (RCEB) and has chosen a full-service agency. She now has to find the caregiver who fits her child's routine and language. Care Match compares that agency's roster against her confirmed needs and shows what she still has to confirm with the agency. All people, agencies, and roster records are fictional.
+**Problem.** Dana's family has been approved for in-home respite, set in the context of the Regional Center of the East Bay (RCEB) process; the agency, people, and roster are fictional and the app has no connection to RCEB. She now has to find the caregiver who fits her child's routine and language. Care Match compares that agency's roster against her confirmed needs and shows what she still has to confirm with the agency.
 
 ```mermaid
 flowchart TD
@@ -28,7 +28,7 @@ flowchart TD
 **Stack.** React, TypeScript, and Vite with plain CSS. FastAPI with strict Pydantic v2 models. SQLite for memory. A rule-based local parser by default. Optional Claude (Anthropic Messages API, JSON-schema output, 8-second timeout, no retries). Ranking is plain Python, so every result can be explained. Reviewers launch the built app with `bash run_demo.sh`.
 
 **Testing.**
-- **14 backend tests** (`python -m unittest discover -v`) call the real FastAPI routes against a temporary SQLite file. I wrote them to protect the decisions a parent would feel: confirmed details change results and keep their source quote, a required language excludes a known mismatch, "not Saturdays" never becomes a saved fact, retries don't duplicate saves, an old review can't overwrite newer details, and an unsupported request leaves saved details alone. The Claude adapter is tested with mocked responses.
+- **14 backend tests** (`python -m unittest discover -v`) call the real FastAPI routes against a temporary SQLite file. I wrote them to protect the decisions a parent would feel: confirmed details change results and keep their source quote, a required language excludes a known mismatch, negated details such as "no Spanish" are not saved as requirements, and a day correction is reviewed before it is saved; retries don't duplicate saves, an old review can't overwrite newer details, and an unsupported request leaves saved details alone. The Claude adapter is tested with mocked responses.
 - **6 replay checks** (`python -m evals.replay`) run one scripted scenario end to end: extraction, ranking, restart and recall, the Sunday correction, a vague time, and a booking request. They also score extraction (2 of 2 expected fields on the first note).
 - **Live Claude.** `python -m evals.model_smoke` makes one real call, and the replay passed 6/6 in Claude mode.
 - **By hand** at 390 px in a browser. Not done: a screen reader pass and a timed parent usability test.
@@ -36,6 +36,7 @@ flowchart TD
 | Failure mode | What I'd do next |
 | --- | --- |
 | Notes outside the parser's vocabulary need clarification. | Grow a labeled set of real phrasings and measure field recall. |
+| Phrases outside the parser's patterns (an age update like 'my son is 9 now', clinical wording like 'feeding tube', 'book Lucia') are ignored or answered with a care-time question instead of being declined. | Widen the patterns, add them to an edge-case eval, and let the model propose first with the quote checks as the gate. |
 | In Claude mode, a response is accepted only if it matches what the local parser found, so Claude can't yet handle phrasing the rules miss. | Let Claude propose first and keep the quote and cue checks as the gate. Measure both modes on the same set. |
 | Roster entries can be old or missing. | Keep the verify questions visible and add agency-side confirmation and expiry dates. |
 | Real agencies don't publish caregiver rosters. | Start from an agency-managed roster upload and show when each record was last checked. |

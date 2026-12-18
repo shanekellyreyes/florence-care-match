@@ -11,7 +11,7 @@ What I would do next, and what I'd want to settle before real families use this.
 - **No login, and the database file is not encrypted.** That is acceptable for fictional demo data and not for real children's information.
 - **Local mode sends nothing off the machine.** In Claude mode, the text of a note is sent to Anthropic. The key stays in the server environment, never in the browser.
 - **Next:** minimize and redact identifying details before any model call, encrypt at rest, record what was sent and when so a parent can see what is done in her name, and ask before any external call.
-- **Dictation:** the keyboard's mic key is handled by the phone. In-app dictation through the browser's speech API can send audio to the browser vendor (Chrome does), so it would need a clear notice.
+- **Dictation:** Dictation is not part of this submission. On iPhone, the keyboard's mic key works in any text box. If in-app dictation is added later, browser speech APIs can send audio to the browser vendor (Chrome does), so it would need a clear notice.
 
 ## Where caregiver data would come from
 - Agencies don't publish caregiver names, so the roster here is fictional. A real source is an agency-managed roster upload or integration, with a "last checked" date on every record.
@@ -36,3 +36,9 @@ What I would do next, and what I'd want to settle before real families use this.
 
 ## Known issue found late
 - Request IDs use `crypto.randomUUID()`, which browsers only provide on secure pages. The app works on `localhost` and `127.0.0.1`, as the README instructs. Opening it over plain HTTP from another device (for example `http://192.168.x.x`) fails at "Review details". The fix is a small fallback ID generator.
+
+## Known gaps found in a read-only audit (traced by reading the code, not run)
+- "Book Lucia for Saturday" is not declined; it asks a care-time question, and nothing is booked or saved. **Next:** widen the patterns, add tests, and let the model propose first with the same quote checks.
+- "My child has a feeding tube" is not in the blocked-request list; it never filters on a diagnosis, but it is not declined as clinical. **Next:** widen the patterns, add tests, and let the model propose first with the same quote checks.
+- "My son is 9 now" is ignored, because age is only recognized in forms like "9yo" or "9 years old". **Next:** widen the patterns, add tests, and let the model propose first with the same quote checks.
+- Languages other than Spanish and English get a question the roster cannot answer. **Next:** widen the patterns, add tests, and let the model propose first with the same quote checks.
