@@ -1,5 +1,15 @@
 # Evaluation record
 
+## Local Mac verification · December 18, 2026
+
+On macOS 26.6.2 (arm64), Python 3.14.4, Node 22.23.1 and npm 10.9.8, the README setup passed all 10 unit tests, all 6 local replay checks and the TypeScript/Vite production build. Starlette warned that its test client is deprecating `httpx` support. The Claude adapter used mocked responses only. No live model calls were made.
+
+In the Codex in-app browser at 390 × 844 CSS pixels, the example note proposed Saturday afternoons as required and Spanish as preferred. The saved details still contained only the intake facts until confirmation. Lucia and Jordan were documented fits. Morgan had no schedule and Sofia’s record was stale. In a new search, Sunday stayed pending until confirmation, then Rosa became the only documented fit.
+
+After stopping Uvicorn and starting a new process against `var/florence.sqlite3`, I reloaded the page, opened the saved search and started another search. The displayed results, criteria and expanded language and schedule quotes matched the pre-restart text exactly. A read-only SQLite check showed distinct searches with no new notes, the original Saturday and Spanish entries at revision 2, and only the Sunday correction at revision 3.
+
+## Earlier starter checks
+
 | Check | Plan | Observed |
 | --- | --- | --- |
 | API and matching | Exercise review/confirm, ambiguity, no fit, language requirement, negation, retries, stale confirmation, invalid input and unsupported actions. | 10 unittest cases passed. |

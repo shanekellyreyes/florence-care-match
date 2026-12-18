@@ -6,7 +6,7 @@ All people, care records, roster entries and messages in the demo are made up. T
 
 ## Run locally
 
-Use Python 3.12+ and Node 22.12+ or a newer supported LTS. This build was checked with Python 3.12 and Node 24. From this folder:
+Use Python 3.12+ and Node 22.12+ or a newer supported LTS. The local workflow passed on Apple silicon with Python 3.14.4 and Node 22.23.1, as well as the earlier Python 3.12 and Node 24 setup. Run these commands from this folder.
 
 ```bash
 python3 -m venv .venv
@@ -28,8 +28,10 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Local parser mode is the de
 
 1. Pick **Try an example**, then **Review details**. The rough note asks for Saturday afternoons and a Spanish-speaking caregiver if possible.
 2. Inspect the quotes and choose **Save and see matches**. Lucia and Jordan appear under **Documented fits**. Morgan’s schedule is missing and Sofia’s roster entry is old, so they appear under **Needs a check**.
-3. Choose **Start a new search**. Open **Saved search details** to see previously approved facts and their sources. Stop and restart the backend against the same file to show the same memory in a distinct intake.
-4. Enter “Actually Sunday afternoons only, not Saturdays.” Confirm the change. Rosa becomes the documented fit and the saved time links to the correction. “Maybe later this weekend” demonstrates clarification.
+3. Choose **Start a new search**. Expand **Saved search details** to see Saturday and the Spanish preference. Enter “Actually Sunday afternoons only, not Saturdays.” Review the change. Saturday stays saved until you confirm.
+4. Confirm the change. Rosa becomes the documented fit. To check persistence, restart the backend with the same database file and reload the page. Choose **Open saved search details**, then expand **Saved search details**. Sunday and Spanish should each link to their own source quote.
+
+To switch back with the same database, enter “Actually Saturday afternoons only” and confirm the change. For an example that needs clarification, try “Maybe later this weekend”.
 
 ## Verify
 
