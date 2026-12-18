@@ -1,0 +1,9 @@
+[
+  {"id":"cg-01","name":"Lucia Vale","areas":["northbank"],"min_age":4,"max_age":12,"windows":["saturday_afternoon"],"languages":["en","es"],"checked_on":"2026-12-10","source_label":"Fictional agency roster check"},
+  {"id":"cg-02","name":"Jordan Fern","areas":["northbank","cedar_hill"],"min_age":6,"max_age":15,"windows":["saturday_afternoon","weekday_evening"],"languages":["en"],"checked_on":"2026-12-12","source_label":"Fictional agency roster check"},
+  {"id":"cg-03","name":"Rosa Linden","areas":["northbank"],"min_age":5,"max_age":15,"windows":["sunday_afternoon"],"languages":["en","es"],"checked_on":"2026-12-08","source_label":"Fictional agency roster check"},
+  {"id":"cg-04","name":"Morgan Birch","areas":["northbank"],"min_age":4,"max_age":12,"windows":null,"languages":["en","es"],"checked_on":"2026-12-11","source_label":"Fictional roster update with schedule omitted"},
+  {"id":"cg-05","name":"Sofia Reed","areas":["northbank"],"min_age":4,"max_age":11,"windows":["saturday_afternoon","sunday_afternoon"],"languages":["en","es"],"checked_on":"2026-08-19","source_label":"Older fictional agency roster check"},
+  {"id":"cg-06","name":"Avery Stone","areas":["cedar_hill"],"min_age":8,"max_age":17,"windows":["saturday_afternoon","sunday_afternoon"],"languages":["en"],"checked_on":"2026-12-09","source_label":"Fictional agency roster check"},
+  {"id":"cg-07","name":"Ren Brooks","areas":["northbank"],"min_age":14,"max_age":17,"windows":["saturday_afternoon"],"languages":["en"],"checked_on":"2026-12-09","source_label":"Fictional agency roster check"}
+]
