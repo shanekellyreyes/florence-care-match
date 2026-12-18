@@ -9,6 +9,14 @@ All people, care records, roster entries and messages in the demo are made up. T
 Use Python 3.12+ and Node 22.12+ or a newer supported LTS. The local workflow passed on Apple silicon with Python 3.14.4 and Node 22.23.1, as well as the earlier Python 3.12 and Node 24 setup. Run these commands from this folder.
 
 ```bash
+bash run_demo.sh
+```
+
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The script installs dependencies, builds the frontend, and starts the API in the default key-free local parser mode.
+
+For development, keep the two-terminal path:
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt

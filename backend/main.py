@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .contracts import Conversation, CreateTurn, Empty, Fact, Turn
 from .extraction import CHANGE, Extraction, answer_language_strength, extract, question_for
@@ -102,6 +103,10 @@ def create_app(path: Path | None = None) -> FastAPI:
         with open_db(db_path, write=True) as db:
             apply_review(db, str(conversation_id), str(turn_id))
             return read_conversation(db, str(conversation_id))
+
+    dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+    if dist.is_dir():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
 
     return app
 

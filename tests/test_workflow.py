@@ -43,6 +43,20 @@ class CareMatchTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "test.sqlite3"
 
+    def test_health_and_built_app(self):
+        dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+        with TestClient(create_app(self.path)) as client:
+            health = client.get("/api/health")
+            self.assertEqual(health.status_code, 200)
+            self.assertEqual(health.json()["status"], "ok")
+            self.assertEqual(health.json()["mode"], "local")
+            if dist.is_dir():
+                page = client.get("/")
+                self.assertEqual(page.status_code, 200)
+                self.assertIn("text/html", page.headers.get("content-type", ""))
+                self.assertIn("Care Match", page.text)
+                self.assertIn('id="root"', page.text)
+
     def test_core_quote_ranking_and_restart_memory(self):
         with TestClient(create_app(self.path)) as client:
             original = start(client)
