@@ -49,9 +49,11 @@ summary { cursor: pointer; color: var(--blue); font-size: .92rem; min-height: 44
 details > p { margin-bottom: .3rem; }
 details small { overflow-wrap: anywhere; }
 blockquote { margin: 0 0 .3rem; padding-left: .7rem; border-left: 2px solid var(--border); color: var(--muted); }
-.check-list { background: #faf4e9; padding: .6rem .75rem; border-radius: .5rem; }
-.preference-list { margin-top: .6rem; }
-.reasons, .check-list ul, .preference-list ul { margin: .35rem 0; padding-inline-start: 1.25rem; }
+.match-notes { margin-top: .65rem; padding: .6rem .75rem; border-radius: .5rem; background: #f3f6f6; }
+.match-notes strong { display: block; font-size: .9rem; }
+.match-notes ul { margin: .25rem 0 0; padding-inline-start: 1.15rem; }
+.match-notes li + li { margin-top: .2rem; }
+.check-list { background: #faf4e9; }
 .saved button { margin-top: .6rem; }
 .error { border-color: #9d4736; color: #752b20; }
 footer { margin: 1.6rem 0; color: var(--muted); font-size: .86rem; }

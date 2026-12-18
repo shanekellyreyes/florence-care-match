@@ -34,10 +34,11 @@ function FactList({ facts }: { facts: Candidate[] }) {
 function MatchCard({ match, needsCheck }: { match: Match; needsCheck: boolean }) {
   return <li className="match-card">
     <h4>{match.name}</h4>
-    {match.reasons.length > 0 && <ul className="reasons">
-      {match.reasons.map(reason => <li key={reason.text}>{reason.text}</li>)}
-    </ul>}
-    {match.checks.length > 0 && <div className={needsCheck ? 'check-list' : 'preference-list'}>
+    {match.reasons.length > 0 && <div className="match-notes">
+      <strong>What the roster shows</strong>
+      <ul>{match.reasons.map(reason => <li key={reason.text}>{reason.text}</li>)}</ul>
+    </div>}
+    {match.checks.length > 0 && <div className={needsCheck ? 'match-notes check-list' : 'match-notes'}>
       <strong>{needsCheck ? 'Ask the agency' : 'Worth checking'}</strong>
       <ul>{match.checks.map(check => <li key={check.text}>{check.text}</li>)}</ul>
     </div>}
@@ -154,8 +155,9 @@ function App() {
 
   const reviewing = !editing && turn?.state === 'review' && turn.applied_revision === null;
   const clarifying = !editing && turn?.state === 'clarify';
+  const updatingSearch = conversation?.matches.state === 'ready';
   const showMatches = !editing && !reviewing && !clarifying && turn?.state !== 'unsupported'
-    && conversation?.matches.state === 'ready';
+    && updatingSearch;
   const matchCount = (conversation?.matches.documented.length ?? 0) + (conversation?.matches.verify.length ?? 0);
 
   return <>
@@ -191,19 +193,19 @@ function App() {
         </div>
       </section> : <form className="box" onSubmit={submit}>
         <h2 ref={!showMatches && turn?.state !== 'unsupported' ? focus : undefined} tabIndex={-1}>
-          {clarifying ? 'One quick question' : conversation?.matches.state === 'ready' ? 'Update your search' : 'When do you need care?'}
+          {clarifying ? 'One quick question' : updatingSearch ? 'Update your search' : 'When do you need care?'}
         </h2>
-        <label htmlFor="note">{clarifying ? turn.question?.text : 'Describe what would work for your family.'}</label>
+        <label htmlFor="note">{clarifying ? turn.question?.text : updatingSearch ? 'What’s changed? You can update the day, time, or language preference.' : 'Describe what would work for your family.'}</label>
         <textarea
           id="note" ref={textarea} maxLength={600} required rows={3} value={note}
-          placeholder={clarifying ? '' : 'Saturday afternoons only. Spanish if possible.'}
+          placeholder={clarifying ? '' : updatingSearch ? 'Actually, Sunday afternoons only.' : 'Saturday afternoons only. Spanish if possible.'}
           onChange={event => setNote(event.target.value)} disabled={busy}
         />
         <div className="actions">
           <button className="primary" type="submit" disabled={busy || !note.trim()}>
             {busy ? 'Working…' : clarifying ? 'Continue' : 'Review details'}
           </button>
-          {!clarifying && !note && !showMatches && <button className="secondary" type="button" disabled={busy} onClick={() => {
+          {!clarifying && !note && !updatingSearch && <button className="secondary" type="button" disabled={busy} onClick={() => {
             setNote(example);
             textarea.current?.focus();
           }}>Try an example</button>}
@@ -214,7 +216,7 @@ function App() {
 
       {showMatches && <section className="results" aria-labelledby="results-heading">
         <h2 id="results-heading" ref={focus} tabIndex={-1}>Caregiver matches</h2>
-        <p>Based on the agency’s sample roster. Ask the agency about actual availability and fit.</p>
+        <p>Based on your saved search details and the agency’s roster, these caregivers could be a good fit.</p>
         {matchCount === 0 && <p className="box">No caregivers match these requirements. If your plans are flexible, update your search above.</p>}
         {conversation.matches.documented.length > 0 && <section aria-labelledby="documented-heading">
           <h3 id="documented-heading" className="group-label">Documented fits</h3>

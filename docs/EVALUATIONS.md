@@ -1,5 +1,9 @@
 # Evaluation record
 
+## Search and results UX · December 18, 2026
+
+In the Codex in-app browser at 390 × 844 CSS pixels with a fresh key-free database, the opening and update fields showed their own examples. Saturday with Spanish preferred showed Lucia and Jordan under **Documented fits** and Morgan and Sofia under **Needs a check**, with separate labels for roster evidence and open checks. The day-only update “Actually, Sunday afternoons only.” returned Rosa as the documented fit and retained Spanish as preferred in the saved details. An unrecognized note remained editable, and replacing it with “Show my saved matches” returned to the results. All 13 unit tests, all 6 replay checks, and the frontend build passed.
+
 ## Local Mac verification · December 18, 2026
 
 On macOS 26.6.2 (arm64), Python 3.14.4, Node 22.23.1 and npm 10.9.8, the README setup passed all 10 unit tests, all 6 local replay checks and the TypeScript/Vite production build. Starlette warned that its test client is deprecating `httpx` support. The Claude adapter used mocked responses only. No live model calls were made.
