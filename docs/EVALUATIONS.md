@@ -1,5 +1,11 @@
 # Evaluation record
 
+## Clarification button parity · December 18, 2026
+
+In the Codex in-app browser at 390 × 844 CSS pixels against the running Claude-mode backend, “Saturday afternoons only. Spanish.” opened the language clarification. Both buttons measured about 150 × 48 CSS pixels and had the same text and background colors. Neither was selected on entry. Tabbing through the two choices showed the same 3 px focus outline and offset.
+
+Preferred saved Spanish as preferred and kept Jordan among the documented fits. Selecting Required next proposed Spanish as required while the saved preference still read Preferred. After confirmation, saved details showed Required, Lucia was the only documented fit, and Jordan was excluded. All 13 local backend tests, all 6 local replay checks, and the frontend build passed.
+
 ## Live Claude verification · December 18, 2026
 
 | Check | Result | Where it ran |

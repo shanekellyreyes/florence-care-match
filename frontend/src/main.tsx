@@ -241,7 +241,7 @@ function App() {
         </h2>
         {clarifying && turn.notice && <p role="status">{turn.notice}</p>}
         {askingStrength && <div className="actions language-actions">
-          <button className="primary" type="button" disabled={busy} onClick={() => chooseStrength('Required')}>Required</button>
+          <button className="secondary" type="button" disabled={busy} onClick={() => chooseStrength('Required')}>Required</button>
           <button className="secondary" type="button" disabled={busy} onClick={() => chooseStrength('Preferred')}>Preferred</button>
         </div>}
         <label htmlFor="note">{noteLabel}</label>
