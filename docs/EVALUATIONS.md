@@ -1,5 +1,17 @@
 # Evaluation record
 
+## Live Claude verification · December 18, 2026
+
+| Check | Result | Where it ran |
+| --- | --- | --- |
+| Live schema smoke | Passed. | Shane’s terminal, reported by Shane. |
+| Live Claude replay | 6/6 checks passed. | Shane’s terminal, reported by Shane. |
+| Live browser flow | Passed. The health endpoint through Vite reported `mode: claude`, and the app displayed **Input mode · Claude**. | Codex in-app browser at 390 × 844 CSS pixels against the running Claude backend. |
+
+The browser profile already had Sunday afternoons required and Spanish preferred. Submitting “Saturday afternoons only. Spanish if possible.” proposed Saturday as required with its source quote and kept the existing Spanish preference. After confirmation, Lucia and Jordan appeared under **Documented fits**, and Morgan and Sofia appeared under **Needs a check**. A day-only correction proposed Sunday with its source quote. After confirmation, Rosa was the only documented fit. A new search showed Sunday required and Spanish preferred, each with its source quote.
+
+Before live configuration was available, an isolated FastAPI check returned HTTP 503 with `claude_unconfigured` and preserved the confirmed criteria, sources, results, and revision. The local parser remains the key-free default.
+
 ## Search and results UX · December 18, 2026
 
 In the Codex in-app browser at 390 × 844 CSS pixels with a fresh key-free database, the opening and update fields showed their own examples. Saturday with Spanish preferred showed Lucia and Jordan under **Documented fits** and Morgan and Sofia under **Needs a check**, with separate labels for roster evidence and open checks. The day-only update “Actually, Sunday afternoons only.” returned Rosa as the documented fit and retained Spanish as preferred in the saved details. An unrecognized note remained editable, and replacing it with “Show my saved matches” returned to the results. All 13 unit tests, all 6 replay checks, and the frontend build passed.
@@ -27,7 +39,7 @@ After stopping Uvicorn and starting a new process against `var/florence.sqlite3`
 | API and matching | Exercise review/confirm, ambiguity, no fit, language requirement, negation, retries, stale confirmation, invalid input and unsupported actions. | 10 unittest cases passed. |
 | Fictional scenario replay | Compare proposed fields, group/order, distinct intake recall, Sunday correction, ambiguity and blocked action. | 6/6 replay checks passed in local mode. The first note returned 2 correct/2 predicted fields and 2 correct/2 expected fields. |
 | Structured model response handling | Fake a valid response, hallucinated quote and timeout. | Verified by the adapter integration test. |
-| Live Claude | Run one fictional schema smoke and replay with a key and model. | Key and model unset in the build workspace, so no live model request was made. |
+| Live Claude | Run one fictional schema smoke and replay with a key and model. | Live smoke and 6/6 replay checks later passed in Shane’s terminal. See the live verification above for the separate browser check. |
 | Frontend | Type-check, production build, run a narrow-screen task. | Build passed. Headless Chromium at 320 CSS px verified keyboard entry and review/result focus, API POST and confirmation, two match groups, a new intake and the Sunday correction. No horizontal overflow was observed. |
 | Server restart | Save against one on-disk DB, stop Uvicorn, start a second server process and create another intake. | Separate processes and intake IDs returned identical confirmed facts, sources and ranks after restart. |
 
