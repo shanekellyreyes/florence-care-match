@@ -60,6 +60,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [mode, setMode] = useState('');
+  const inFlight = useRef(false);
   const retry = useRef<{ note: string; replyTo: string | null; id: string } | null>(null);
   const focus = useRef<HTMLHeadingElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -73,6 +74,8 @@ function App() {
   }, [turn, editing]);
 
   async function newIntake() {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError('');
     try {
@@ -88,19 +91,20 @@ function App() {
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not start a search.');
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy || !note.trim()) return;
+  async function submitNote(text: string) {
+    if (inFlight.current || !text.trim()) return;
+    inFlight.current = true;
     setBusy(true);
     setError('');
     try {
       const current = conversation ?? await request<Conversation>('conversations', {});
       setConversation(current);
-      const reviewNote = note.trim();
+      const reviewNote = text.trim();
       if (retry.current?.note !== reviewNote || retry.current.replyTo !== replyTo) {
         retry.current = {note: reviewNote, replyTo, id: crypto.randomUUID()};
       }
@@ -115,28 +119,59 @@ function App() {
         setConversation(refreshed);
       }
       setTurn(nextTurn);
-      setDraftNotes(nextTurn.state === 'review' || nextTurn.state === 'clarify'
-        ? [...(replyTo ? draftNotes : []), reviewNote]
-        : []);
+      if (nextTurn.state === 'review' || (nextTurn.state === 'clarify' && !nextTurn.notice)) {
+        const earlier = replyTo ? draftNotes : [];
+        setDraftNotes([...earlier, reviewNote]);
+      } else if (nextTurn.state === 'saved_search') {
+        setDraftNotes([]);
+      }
       if (nextTurn.question) {
-        setNote('');
+        if (!nextTurn.notice) setNote('');
         setReplyTo(nextTurn.id);
       } else {
         setReplyTo(null);
-        if (nextTurn.state !== 'review') setNote('');
+        if (nextTurn.state === 'saved_search') setNote('');
       }
       setEditing(false);
       retry.current = null;
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not review this note.');
-      if (failure instanceof ApiError && failure.status === 409) setReplyTo(null);
+      if (failure instanceof ApiError && failure.status === 409 && replyTo && draftNotes.length) {
+        setError('This question or review is out of date. Choose Edit earlier note to start a new review.');
+      }
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void submitNote(note);
+  }
+
+  function chooseStrength(answer: string) {
+    if (inFlight.current) return;
+    setNote(answer);
+    void submitNote(answer);
+  }
+
+  function editEarlierNote() {
+    // Keep the reply visible below the editor if there isn't room to combine it.
+    const earlier = draftNotes.join(' ');
+    const combined = [earlier, note].filter(Boolean).join(' ');
+    setNote(combined.length <= 600 ? combined : earlier.slice(0, 600));
+    if (combined.length > 600 && note) setDraftNotes([...draftNotes, note]);
+    setReplyTo(null);
+    setEditing(true);
+    setError('');
+    retry.current = null;
+    requestAnimationFrame(() => textarea.current?.focus());
+  }
+
   async function confirm() {
-    if (!conversation || !turn || busy) return;
+    if (!conversation || !turn || inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError('');
     try {
@@ -149,13 +184,23 @@ function App() {
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not save these details.');
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
   const reviewing = !editing && turn?.state === 'review' && turn.applied_revision === null;
   const clarifying = !editing && turn?.state === 'clarify';
+  const askingStrength = clarifying && turn.question?.key === 'language' && !!turn.question.language;
   const updatingSearch = conversation?.matches.state === 'ready';
+  const noteLabel = clarifying
+    ? 'Type your answer'
+    : updatingSearch
+      ? 'What’s changed? You can update the day, time, or language preference.'
+      : 'Tell us if you prefer a caregiver who speaks a particular language.';
+  const notePlaceholder = clarifying
+    ? askingStrength ? 'For example, if possible' : ''
+    : updatingSearch ? 'Actually, Sunday afternoons only.' : 'Saturday afternoons only. Spanish if possible.';
   const showMatches = !editing && !reviewing && !clarifying && turn?.state !== 'unsupported'
     && updatingSearch;
   const matchCount = (conversation?.matches.documented.length ?? 0) + (conversation?.matches.verify.length ?? 0);
@@ -169,12 +214,11 @@ function App() {
     <main className="frame">
       <div className="intro">
         <p className="eyebrow">In-home respite</p>
-        <h1>Find a caregiver match</h1>
-        <p>Dana has finished intake with her respite agency. She can now see who on its roster might fit her family’s routine.</p>
+        <h1>Find a caregiver who fits your child’s routine</h1>
       </div>
 
       {error && <p className="error box" role="alert">{error}</p>}
-      {turn?.notice && !editing && <section className="box" aria-labelledby="notice-heading">
+      {turn?.state === 'unsupported' && turn.notice && !editing && <section className="box" aria-labelledby="notice-heading">
         <h2 id="notice-heading" ref={focus} tabIndex={-1}>Try a different note</h2>
         <p>{turn.notice}</p>
       </section>}
@@ -193,12 +237,17 @@ function App() {
         </div>
       </section> : <form className="box" onSubmit={submit}>
         <h2 ref={!showMatches && turn?.state !== 'unsupported' ? focus : undefined} tabIndex={-1}>
-          {clarifying ? 'One quick question' : updatingSearch ? 'Update your search' : 'When do you need care?'}
+          {clarifying ? turn.question?.text : updatingSearch ? 'Update your search' : 'When do you need care?'}
         </h2>
-        <label htmlFor="note">{clarifying ? turn.question?.text : updatingSearch ? 'What’s changed? You can update the day, time, or language preference.' : 'Describe what would work for your family.'}</label>
+        {clarifying && turn.notice && <p role="status">{turn.notice}</p>}
+        {askingStrength && <div className="actions language-actions">
+          <button className="primary" type="button" disabled={busy} onClick={() => chooseStrength('Required')}>Required</button>
+          <button className="secondary" type="button" disabled={busy} onClick={() => chooseStrength('Preferred')}>Preferred</button>
+        </div>}
+        <label htmlFor="note">{noteLabel}</label>
         <textarea
           id="note" ref={textarea} maxLength={600} required rows={3} value={note}
-          placeholder={clarifying ? '' : updatingSearch ? 'Actually, Sunday afternoons only.' : 'Saturday afternoons only. Spanish if possible.'}
+          placeholder={notePlaceholder}
           onChange={event => setNote(event.target.value)} disabled={busy}
         />
         <div className="actions">
@@ -210,6 +259,11 @@ function App() {
             textarea.current?.focus();
           }}>Try an example</button>}
         </div>
+        {draftNotes.length > 0 && <details>
+          <summary>Earlier note and answers</summary>
+          {draftNotes.map((text, index) => <blockquote key={index}>{text}</blockquote>)}
+          {!editing && <button className="secondary" type="button" disabled={busy} onClick={editEarlierNote}>Edit earlier note</button>}
+        </details>}
       </form>}
 
       <div className="status" role="status">{busy ? 'Working on your request.' : showMatches ? `${matchCount} caregiver leads.` : ''}</div>

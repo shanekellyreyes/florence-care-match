@@ -33,6 +33,8 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Local parser mode is the de
 
 To switch back with the same database, enter “Actually Saturday afternoons only” and confirm the change. For an example that needs clarification, try “Maybe later this weekend”.
 
+To try language clarification, enter “Saturday afternoons only. Spanish.” On **Is Spanish required?**, choose **Required** or **Preferred**, or type your answer and choose **Continue**. The local roster supports Spanish and English. You can reopen the earlier note during clarification. Confirm the review to apply the choice.
+
 ## Verify
 
 ```bash

@@ -89,6 +89,66 @@ class CareMatchTests(unittest.TestCase):
             self.assertEqual(ids(saved, "documented"), ["cg-01"])
             self.assertNotIn("cg-02", ids(saved, "verify"))
 
+    def test_named_language_clarification_reviews_both_strengths(self):
+        with TestClient(create_app(self.path)) as client:
+            for reply, strength, fits in (
+                ("Preferred", "prefer", ["cg-01", "cg-02"]),
+                ("Required", "must", ["cg-01"]),
+            ):
+                with self.subTest(reply=reply):
+                    intake = start(client)["id"]
+                    draft = note(client, intake, "Saturday afternoons only. Spanish.").json()
+                    self.assertEqual(draft["question"]["text"], "Is Spanish required?")
+                    invalid = note(client, intake, "Sounds fine", reply_to=draft["id"]).json()
+                    self.assertEqual(invalid["question"], draft["question"])
+                    self.assertTrue(invalid["notice"])
+                    req = str(uuid4())
+                    answer = note(client, intake, reply, reply_to=invalid["id"], request_id=req)
+                    self.assertEqual(answer.status_code, 201)
+                    review = answer.json()
+                    self.assertEqual(review["state"], "review")
+                    retry = note(client, intake, reply, reply_to=invalid["id"], request_id=req)
+                    self.assertEqual((retry.status_code, retry.json()["id"]), (200, review["id"]))
+                    facts = {f["key"]: f for f in review["proposals"]}
+                    self.assertEqual(facts["language"]["strength"], strength)
+                    self.assertEqual(facts["language"]["source"]["quote"], "Spanish")
+                    self.assertEqual(facts["language"]["source"]["turn_id"], draft["id"])
+                    pending = client.get(f"/api/conversations/{intake}").json()
+                    self.assertNotIn(strength, [f["strength"] for f in pending["facts"] if f["key"] == "language"])
+                    self.assertEqual(confirm(client, intake, review["id"]).status_code, 200)
+                    saved = client.get(f"/api/conversations/{intake}").json()
+                    self.assertEqual(ids(saved, "documented"), fits)
+                    window = next(f for f in saved["facts"] if f["key"] == "window")
+                    self.assertEqual(window["source"]["quote"], "Saturday afternoons only")
+                    if reply == "Preferred":
+                        self.assertEqual(window["source"]["turn_id"], draft["id"])
+
+    def test_unclear_language_asks_which_before_strength(self):
+        with TestClient(create_app(self.path)) as client:
+            intake = start(client)["id"]
+            draft = note(client, intake, "Saturday afternoons only. English or Spanish.").json()
+            self.assertIsNone(draft["question"]["language"])
+            self.assertIn("Which language", draft["question"]["text"])
+            named = note(client, intake, "English", reply_to=draft["id"]).json()
+            self.assertEqual(named["question"]["text"], "Is English required?")
+            review = note(client, intake, "If possible", reply_to=named["id"]).json()
+            self.assertEqual(review["state"], "review")
+            facts = {f["key"]: f for f in review["proposals"]}
+            self.assertEqual(facts["language"]["source"]["turn_id"], named["id"])
+            self.assertEqual(facts["window"]["source"]["turn_id"], draft["id"])
+            saved = confirm(client, intake, review["id"]).json()
+            language = next(f for f in saved["facts"] if f["key"] == "language")
+            self.assertEqual((language["value"], language["strength"]), ("en", "prefer"))
+
+    def test_negated_language_reply_drops_pending_language(self):
+        with TestClient(create_app(self.path)) as client:
+            intake = start(client)["id"]
+            draft = note(client, intake, "Saturday afternoons only. Spanish.").json()
+            answer = note(client, intake, "Not Spanish", reply_to=draft["id"]).json()
+            self.assertEqual(answer["state"], "clarify")
+            self.assertIsNone(answer["question"]["language"])
+            self.assertEqual([p["key"] for p in answer["proposals"]], ["window"])
+
     def test_negation_does_not_create_a_fact(self):
         with TestClient(create_app(self.path)) as client:
             intake = start(client)["id"]

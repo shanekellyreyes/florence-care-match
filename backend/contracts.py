@@ -38,9 +38,15 @@ class Fact(Candidate):
     id: str
 
 
+class LanguageMention(StrictModel):
+    value: Literal["en", "es"]
+    source: Source
+
+
 class Question(StrictModel):
     key: FieldKey
     text: str
+    language: LanguageMention | None = None
 
 
 class Turn(StrictModel):

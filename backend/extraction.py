@@ -1,14 +1,14 @@
 import re
 from dataclasses import dataclass, field
 
-from .contracts import Candidate, FieldKey, Question, Source
+from .contracts import Candidate, FieldKey, LanguageMention, Question, Source
 
 
 QUESTIONS = {
     "area": "Where do you need care? The demo has Northbank and Cedar Hill.",
     "age_years": "How old is your child? Enter a whole number from 0 to 17.",
     "window": "What works for you: Saturday afternoons, Sunday afternoons, or weekday evenings?",
-    "language": "Would you prefer a Spanish- or English-speaking caregiver, or is that a requirement?",
+    "language": "Which language should the caregiver speak? Enter Spanish or English.",
 }
 AREA = {
     r"\bnorth\s?bank\b": "northbank",
@@ -41,10 +41,29 @@ class Extraction:
     unresolved: FieldKey | None = None
     unsupported: bool = False
     search: bool = False
+    language: LanguageMention | None = None
+    language_unclear: bool = False
 
 
-def question_for(key: FieldKey) -> Question:
-    return Question(key=key, text=QUESTIONS[key])
+def question_for(key: FieldKey, language: LanguageMention | None = None) -> Question:
+    text = QUESTIONS[key]
+    if key == "language" and language:
+        name = {"es": "Spanish", "en": "English"}[language.value]
+        text = f"Is {name} required?"
+    return Question(key=key, text=text, language=language)
+
+
+def answer_language_strength(text: str, question: Question | None) -> Candidate | None:
+    if not question or question.key != "language" or not question.language:
+        return None
+    answer = text.strip().lower().rstrip(".!")
+    if answer in {"required", "yes", "must", "must have", "it is required"}:
+        strength = "must"
+    elif answer in {"preferred", "prefer", "no", "if possible", "nice to have", "just preferred", "not required"}:
+        strength = "prefer"
+    else:
+        return None
+    return Candidate(key="language", value=question.language.value, strength=strength, source=question.language.source)
 
 
 def extract(text: str, turn_id: str, timestamp: str, pending: FieldKey | None = None) -> Extraction:
@@ -68,6 +87,8 @@ def extract(text: str, turn_id: str, timestamp: str, pending: FieldKey | None = 
             continue
         if len({value for _, value in matches}) > 1 or any(value in negative for _, value in matches):
             result.unresolved = result.unresolved or key
+            if key == "language":
+                result.language_unclear = True
         elif matches:
             match, value = matches[0]
             # Only use nearby language modifiers. “Need respite ... Spanish if possible” is a preference.
@@ -83,10 +104,17 @@ def extract(text: str, turn_id: str, timestamp: str, pending: FieldKey | None = 
                     strength = "prefer"
                 elif key == "language" and (not must or prefer):
                     result.unresolved = result.unresolved or "language"
+                    result.language = LanguageMention(
+                        value=value, source=Source(turn_id=turn_id, quote=match.group(), created_at=timestamp),
+                    )
                     continue
                 quote = text[match.start() - len(clause_before):match.end() + len(clause_after)].strip()
             result.proposals.append(proposal(key, value, strength, quote, turn_id, timestamp))
         elif negative:
+            result.unresolved = result.unresolved or key
+            if key == "language":
+                result.language_unclear = True
+        elif key == "language" and re.search(r"\b(?:language|bilingual|speaks)\b", text, re.I):
             result.unresolved = result.unresolved or key
 
     age_pattern = r"\b(\d{1,2})\s*(?:yo|years?\s+old|yr\s*old)\b"

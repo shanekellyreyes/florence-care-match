@@ -14,7 +14,7 @@ export type Turn = {
   base_revision: number;
   created_at: string;
   applied_revision: number | null;
-  question: { key: Key; text: string } | null;
+  question: { key: Key; text: string; language: { value: 'en' | 'es'; source: Source } | null } | null;
   notice: string | null;
   proposals: Candidate[];
 };
@@ -47,7 +47,7 @@ export async function request<T>(path: string, body?: object): Promise<T> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  });
+  }).catch(() => { throw new ApiError('The app could not reach the server. Try again.', 0); });
   const data = await res.json().catch(() => null);
   if (!res.ok || data === null) {
     throw new ApiError(data?.error?.message ?? 'The app could not reach the server. Try again.', res.status);

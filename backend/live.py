@@ -84,4 +84,6 @@ def extract_with_claude(
         proposals=list(verified.values()),
         unresolved=local_evidence.unresolved or output.unresolved_key,
         search=local_evidence.search,
+        language=local_evidence.language,
+        language_unclear=local_evidence.language_unclear,
     )

@@ -4,6 +4,14 @@
 
 In the Codex in-app browser at 390 × 844 CSS pixels with a fresh key-free database, the opening and update fields showed their own examples. Saturday with Spanish preferred showed Lucia and Jordan under **Documented fits** and Morgan and Sofia under **Needs a check**, with separate labels for roster evidence and open checks. The day-only update “Actually, Sunday afternoons only.” returned Rosa as the documented fit and retained Spanish as preferred in the saved details. An unrecognized note remained editable, and replacing it with “Show my saved matches” returned to the results. All 13 unit tests, all 6 replay checks, and the frontend build passed.
 
+## Language clarification and retry · December 18, 2026
+
+On the same Mac setup below, 13 unit tests, all 6 local replay checks, and the production build passed. New API assertions cover both language choices, an unrecognized clarification reply, idempotent retry, source retention, asking which language first, and a negated reply.
+
+The Codex in-app browser ran at 390 × 844 CSS pixels against a fresh fictional SQLite database for each Spanish choice. Both paths began with “Saturday afternoons only. Spanish.” Preferred put Lucia above Jordan. Required excluded Jordan while leaving uncertain roster records under **Needs a check**. Review showed the earlier schedule and language quotes before confirmation.
+
+An unrecognized clarification reply stayed in the editor with the earlier note still accessible. I stopped FastAPI before submitting a typed reply, verified both texts remained visible after the error, and retried successfully after restart. After confirming Sunday, a second backend restart and a new browser search recalled Sunday and required Spanish. An unrecognized standalone note also remained editable through recovery. Verification used the key-free local parser.
+
 ## Local Mac verification · December 18, 2026
 
 On macOS 26.6.2 (arm64), Python 3.14.4, Node 22.23.1 and npm 10.9.8, the README setup passed all 10 unit tests, all 6 local replay checks and the TypeScript/Vite production build. Starlette warned that its test client is deprecating `httpx` support. The Claude adapter used mocked responses only. No live model calls were made.

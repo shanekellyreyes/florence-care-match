@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from .contracts import Conversation, CreateTurn, Empty, Fact, Turn
-from .extraction import CHANGE, Extraction, extract, question_for
+from .extraction import CHANGE, Extraction, answer_language_strength, extract, question_for
 from .matching import REQUIRED
 from .store import (
     AppError, apply_review, create_conversation, current_facts, current_revision,
@@ -77,7 +77,10 @@ def create_app(path: Path | None = None) -> FastAPI:
         turn_id, timestamp = str(uuid4()), now()
         pending_key = prior.question.key if prior and prior.question else None
         local = extract(body.message, turn_id, timestamp, pending_key)
-        if mode == "claude" and not local.unsupported:
+        strength_answer = answer_language_strength(body.message, prior.question if prior else None)
+        if strength_answer:
+            local.proposals.append(strength_answer)
+        if mode == "claude" and not local.unsupported and not strength_answer:
             from .live import extract_with_claude
             local = extract_with_claude(body.message, pending_key, local)
         elif mode not in ("local", "claude"):
@@ -132,6 +135,10 @@ def decide_turn(
     saved = {fact.key: fact for fact in facts}
     candidates = {item.key: item for item in (prior.proposals if prior else [])}
     unresolved = extracted.unresolved
+    pending = prior.question if prior else None
+    language = extracted.language
+    if not language and pending and not extracted.language_unclear:
+        language = pending.language
     resolved_answer = False
     for candidate in extracted.proposals:
         old = saved.get(candidate.key)
@@ -147,18 +154,31 @@ def decide_turn(
             candidates.pop(candidate.key, None)
         else:
             candidates[candidate.key] = candidate
+        if candidate.key == "language":
+            language = None
         resolved_answer |= answers_question
 
-    if prior and prior.question and not resolved_answer:
-        unresolved = unresolved or prior.question.key
+    if pending and not resolved_answer:
+        unresolved = unresolved or pending.key
+    if language:
+        unresolved = unresolved or "language"
     effective = dict(saved)
     effective.update(candidates)
     unresolved = unresolved or next(
         (key for key in REQUIRED if key not in effective or effective[key].value is None), None
     )
     if unresolved:
+        question = question_for(unresolved, language)
+        if pending and question == pending and not resolved_answer and not extracted.proposals:
+            notice = ("Choose Required or Preferred, or type your answer."
+                      if pending.key == "language" and pending.language
+                      else "I couldn’t use that answer. Try one of the options in the question.")
+        elif not pending and not extracted.unresolved and not extracted.proposals and not extracted.search:
+            notice = "I couldn’t find a care time in that note. Try Saturday afternoons, Sunday afternoons, or weekday evenings."
+        else:
+            notice = None
         return turn.model_copy(update={
-            "state": "clarify", "question": question_for(unresolved), "proposals": list(candidates.values()),
+            "state": "clarify", "question": question, "proposals": list(candidates.values()), "notice": notice,
         })
     if candidates:
         return turn.model_copy(update={"state": "review", "proposals": list(candidates.values())})
